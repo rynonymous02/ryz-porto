@@ -1,183 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Code2, Layers, Mail, Palette, PenTool, Printer, X } from "lucide-react";
-
-export interface DesignWork {
-  id: string;
-  title: string;
-  shortLabel: string;
-  category: string;
-  image: string;
-  href: string;
-  aspect: "3/4" | "1/1";
-}
-
-export interface CodeProject {
-  id: string;
-  name: string;
-  title: string;
-  category: string;
-  image: string;
-  href: string;
-}
-
-const DESIGN_WORKS: DesignWork[] = [
-  {
-    id: "01-pamflet-pmb-al-hikam",
-    title: "Penerimaan Mahasiswa Baru STAIMA",
-    shortLabel: "Pamflet PMB",
-    category: "Pamflet",
-    image: "/images/porto-01.webp",
-    href: "https://ryz-dev.my.id/portfolio/01-pamflet-pmb-al-hikam",
-    aspect: "3/4",
-  },
-  {
-    id: "02-instagram-post-es-degan",
-    title: "Cocotin — Es Degan Murni",
-    shortLabel: "Instagram Post",
-    category: "Social Media",
-    image: "/images/porto-02.webp",
-    href: "https://ryz-dev.my.id/portfolio/02-instagram-post-es-degan",
-    aspect: "1/1",
-  },
-  {
-    id: "03-banner-es-coklat",
-    title: "Es Coklat Creamy — Crave Malang",
-    shortLabel: "Banner Design",
-    category: "Banner",
-    image: "/images/porto-03.webp",
-    href: "https://ryz-dev.my.id/portfolio/03-banner-es-coklat",
-    aspect: "3/4",
-  },
-  {
-    id: "04-sports-poster-cr7",
-    title: "Cristiano Ronaldo — Al Nassr Living Legend",
-    shortLabel: "Sports Poster",
-    category: "Poster",
-    image: "/images/porto-04.webp",
-    href: "https://ryz-dev.my.id/portfolio/04-sports-poster-cr7",
-    aspect: "3/4",
-  },
-  {
-    id: "05-pamflet-ponpes-darussaadah",
-    title: "Pendaftaran Santri Baru — Ponpes Darussa'adah",
-    shortLabel: "Pamflet Ponpes",
-    category: "Pamflet",
-    image: "/images/porto-05.webp",
-    href: "https://ryz-dev.my.id/portfolio/05-pamflet-ponpes-darussaadah",
-    aspect: "3/4",
-  },
-  {
-    id: "06-poster-pmb-staima",
-    title: "PMB Prodi PAI — STAIMA Al-Hikam",
-    shortLabel: "Poster PMB",
-    category: "Pamflet",
-    image: "/images/porto-06.webp",
-    href: "https://ryz-dev.my.id/portfolio/06-poster-pmb-staima",
-    aspect: "3/4",
-  },
-  {
-    id: "07-digital-art-g30s-pki",
-    title: "Hari Peringatan G30S/PKI — Karya Seni Digital",
-    shortLabel: "Digital Art",
-    category: "Digital Art",
-    image: "/images/porto-07.webp",
-    href: "https://ryz-dev.my.id/portfolio/07-digital-art-g30s-pki",
-    aspect: "3/4",
-  },
-  {
-    id: "08-majelis-istighosah-ar-ridho",
-    title: "Majelis Istighosah Ar-Ridho",
-    shortLabel: "Event Poster",
-    category: "Social Media",
-    image: "/images/porto-08.webp",
-    href: "https://ryz-dev.my.id/portfolio/08-majelis-istighosah-ar-ridho",
-    aspect: "1/1",
-  },
-];
-
-const CODE_PROJECTS: CodeProject[] = [
-  {
-    id: "01-ryz-pos",
-    name: "Ryz-POS",
-    title: "Ryz-POS — Website SaaS Kasir",
-    category: "SaaS",
-    image: "/images/code01.webp",
-    href: "https://ryz-dev.my.id/code/01-ryz-pos",
-  },
-  {
-    id: "02-fiqoo",
-    name: "Fiqoo",
-    title: "Fiqoo — Duolingo Untuk Fiqih",
-    category: "Mobile",
-    image: "/images/code02.webp",
-    href: "https://ryz-dev.my.id/code/02-fiqoo",
-  },
-  {
-    id: "03-ryz-store",
-    name: "Ryz.Store",
-    title: "Ryz.Store — Platform Jual Beli Produk Digital",
-    category: "E-Commerce",
-    image: "/images/code03.webp",
-    href: "https://ryz-dev.my.id/code/03-ryz-store",
-  },
-  {
-    id: "04-sibm-guru",
-    name: "SIBM Guru",
-    title: "SIBM Guru — Sistem Informasi Yayasan Bahrul Maghfiroh",
-    category: "System",
-    image: "/images/code04.webp",
-    href: "https://ryz-dev.my.id/code/04-sibm-guru",
-  },
-  {
-    id: "05-erp-ryz",
-    name: "ERP Ryz",
-    title: "ERP Ryz — Manajemen Produk dan Karyawan",
-    category: "ERP",
-    image: "/images/code05.webp",
-    href: "https://ryz-dev.my.id/code/05-erp-ryz",
-  },
-];
-
-const STATS = [
-  { value: "50+", label: "Project Design" },
-  { value: "50+", label: "Personal Project" },
-  { value: "100%", label: "Client Satisfaction" },
-  { value: "6+", label: "Years of Experience" },
-];
-
-const SERVICES = [
-  {
-    icon: Layers,
-    title: "Brand Identity & Logo",
-    detail: "Complete visual identity systems — logo, color palette, typography, and brand guidelines that make you unforgettable.",
-  },
-  {
-    icon: Palette,
-    title: "Social Media Design",
-    detail: "Instagram, TikTok, and LinkedIn content — posts, stories, reels thumbnails, and full content kits.",
-  },
-  {
-    icon: Printer,
-    title: "Print & Packaging",
-    detail: "Brochures, banners, flyers, product packaging, and any print material ready for production.",
-  },
-  {
-    icon: PenTool,
-    title: "Digital Illustration",
-    detail: "Custom illustrations, character design, infographics, and visual storytelling for any platform.",
-  },
-];
-
-const SKILLS = [
-  { name: "Brand Identity", pct: 95 },
-  { name: "UI/UX Design", pct: 80 },
-  { name: "Illustration", pct: 85 },
-  { name: "Print Design", pct: 90 },
-];
-
-const CATEGORIES = ["All", "Pamflet", "Social Media", "Banner", "Poster", "Digital Art"];
+import { ArrowUpRight, Code2, Mail, X } from "lucide-react";
+import {
+  CODE_PROJECTS,
+  DESIGN_WORKS,
+  SERVICES,
+  SKILLS,
+  STATS,
+  type DesignWork,
+} from "@/data/portfolio";
 
 
 /** Fade-up sekali saat elemen masuk viewport; hormati prefers-reduced-motion. */
@@ -291,7 +123,6 @@ function SkillBar({ pct }: { pct: number }) {
 }
 
 export function PortfolioShowcase() {
-  const [activeCategory, setActiveCategory] = useState("All");
   const [selectedWork, setSelectedWork] = useState<DesignWork | null>(null);
 
   useEffect(() => {
@@ -303,22 +134,17 @@ export function PortfolioShowcase() {
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedWork]);
 
-  const visibleWorks =
-    activeCategory === "All"
-      ? DESIGN_WORKS
-      : DESIGN_WORKS.filter((item) => item.category === activeCategory);
-
   return (
-    <div className="w-full bg-[#09090b] text-[#f4f4f0] font-[var(--font-figtree)]">
+    <div className="w-full bg-[#09090b] text-[#f4f4f0] font-sans">
       {/* Stats Strip */}
       <section className="border-y border-white/10 bg-[#0d0d10]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-10">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 sm:gap-6 sm:px-6 sm:py-10 lg:grid-cols-4 lg:px-10">
           {STATS.map((stat) => (
-            <div key={stat.label} className="flex flex-col gap-1 border-l-2 border-[#c8ff00] pl-4">
-              <span className="font-[var(--font-inter)] text-3xl font-black tracking-tight text-[#c8ff00] sm:text-4xl">
+            <div key={stat.label} className="flex flex-col gap-1 border-l-2 border-[#c8ff00] pl-3.5 sm:pl-4">
+              <span className="font-heading text-2xl font-black tracking-tight text-[#c8ff00] sm:text-4xl">
                 <CountUp value={stat.value} />
               </span>
-              <span className="text-xs font-medium tracking-[0.16em] text-[#9a9aa3] uppercase">
+              <span className="text-[11px] font-medium tracking-[0.14em] text-[#9a9aa3] uppercase sm:text-xs sm:tracking-[0.16em]">
                 {stat.label}
               </span>
             </div>
@@ -326,101 +152,98 @@ export function PortfolioShowcase() {
         </div>
       </section>
 
-      {/* Design Portfolio Grid */}
-      <section id="portfolio" className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10">
-        <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="mb-2 font-[var(--font-ibm-plex-mono)] text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
-              Selected Works
-            </p>
-            <h2 className="font-[var(--font-inter)] text-3xl font-black tracking-tight uppercase sm:text-5xl">
-              My Design <span className="text-[#c8ff00]">Portfolio</span>
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((category) => {
-              const isActive = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setActiveCategory(category)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold tracking-[0.12em] uppercase transition-colors ${
-                    isActive
-                      ? "bg-[#c8ff00] text-[#09090b]"
-                      : "border border-white/15 bg-[#141417] text-[#9a9aa3] hover:border-[#c8ff00]/60 hover:text-[#f4f4f0]"
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
+      {/* Design Portfolio Infinite Carousel Loop */}
+      <section id="portfolio" className="scroll-mt-24 py-14 sm:py-20">
+        <div className="mx-auto mb-8 max-w-[1440px] px-4 sm:mb-10 sm:px-6 lg:px-10">
+          <p className="mb-2 font-mono text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
+            Selected Works
+          </p>
+          <h2 className="font-heading text-3xl font-black tracking-tight uppercase sm:text-5xl">
+            My Design <span className="text-[#c8ff00]">Portfolio</span>
+          </h2>
         </div>
 
-        <div key={activeCategory} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {visibleWorks.map((work, index) => (
-            <article
-              key={work.id}
-              className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#141417] transition-colors hover:border-[#c8ff00]/50"
-              style={{ animation: `ea-card-in 0.55s cubic-bezier(0.16,1,0.3,1) ${index * 60}ms both` }}
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedWork(work)}
-                className="relative aspect-[3/4] w-full overflow-hidden bg-[#0e0e11] text-left"
+        <div className="portfolio-loop-mask w-full overflow-hidden">
+          <div className="portfolio-loop-track">
+            {[0, 1].map((copy) => (
+              <div
+                key={copy}
+                aria-hidden={copy === 1}
+                className="flex shrink-0 items-end gap-4 pr-4 sm:gap-6 sm:pr-6"
               >
-                <img
-                  src={work.image}
-                  alt={work.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="absolute top-3 left-3 rounded-full bg-[#09090b]/85 px-3 py-1 font-[var(--font-ibm-plex-mono)] text-[10px] tracking-[0.14em] text-[#c8ff00] uppercase backdrop-blur-sm">
-                  {work.category}
-                </span>
-              </button>
+                {DESIGN_WORKS.map((work) => (
+                  <article
+                    key={`${copy}-${work.id}`}
+                    className={`group relative flex shrink-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#141417] transition-colors hover:border-[#c8ff00]/60 ${
+                      work.aspect === "1/1"
+                        ? "w-[220px] sm:w-[300px]"
+                        : "w-[205px] sm:w-[275px]"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      tabIndex={copy === 1 ? -1 : 0}
+                      onClick={() => setSelectedWork(work)}
+                      className={`relative w-full overflow-hidden bg-[#0e0e11] text-left ${
+                        work.aspect === "1/1" ? "aspect-square" : "aspect-[3/4]"
+                      }`}
+                    >
+                      <img
+                        src={work.image}
+                        alt={work.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute top-3 left-3 rounded-full bg-[#09090b]/85 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#c8ff00] uppercase backdrop-blur-sm">
+                        {work.category}
+                      </span>
+                    </button>
 
-              <div className="flex items-center justify-between gap-3 p-4">
-                <div className="min-w-0">
-                  <h3 className="truncate text-sm font-semibold text-[#f4f4f0]">{work.title}</h3>
-                  <p className="text-xs text-[#9a9aa3]">{work.shortLabel}</p>
-                </div>
-                <a
-                  href={work.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open ${work.title}`}
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 text-[#f4f4f0] transition-colors hover:border-[#c8ff00] hover:bg-[#c8ff00] hover:text-[#09090b]"
-                >
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
+                    <div className="flex items-center justify-between gap-3 p-4">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-semibold text-[#f4f4f0]">
+                          {work.title}
+                        </h3>
+                        <p className="text-xs text-[#9a9aa3]">{work.shortLabel}</p>
+                      </div>
+                      <a
+                        href={work.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        tabIndex={copy === 1 ? -1 : 0}
+                        aria-label={`Open ${work.title}`}
+                        className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/15 text-[#f4f4f0] transition-colors hover:border-[#c8ff00] hover:bg-[#c8ff00] hover:text-[#09090b]"
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
+                      </a>
+                    </div>
+                  </article>
+                ))}
               </div>
-            </article>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Code & Software Projects */}
-      <section id="code" className="border-t border-white/10 bg-[#0d0d10]">
-        <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10">
-          <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <section id="code" className="scroll-mt-24 border-t border-white/10 bg-[#0d0d10]">
+        <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20 lg:px-10">
+          <div className="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="mb-2 inline-flex items-center gap-2 font-[var(--font-ibm-plex-mono)] text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
+              <p className="mb-2 inline-flex items-center gap-2 font-mono text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
                 <Code2 className="h-3.5 w-3.5" />
                 Building Apps
               </p>
-              <h2 className="font-[var(--font-inter)] text-3xl font-black tracking-tight uppercase sm:text-5xl">
+              <h2 className="font-heading text-3xl font-black tracking-tight uppercase sm:text-5xl">
                 My Portfolio <span className="text-[#c8ff00]">Code</span>
               </h2>
             </div>
             <p className="max-w-sm text-sm text-[#9a9aa3]">
-              HTML+CSS, Flutter, and JavaScript applications crafted for SaaS, education, and commerce.
+              Built with Flutter, PHP Laravel Livewire, Next.js, and Firebase for SaaS, education, and commerce.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-5">
             {CODE_PROJECTS.map((project, index) => (
               <Reveal key={project.id} delay={index * 70} className="h-full">
               <a
@@ -436,21 +259,36 @@ export function PortfolioShowcase() {
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute top-3 left-3 rounded-full bg-[#c8ff00] px-2.5 py-0.5 font-[var(--font-ibm-plex-mono)] text-[10px] font-semibold tracking-[0.12em] text-[#09090b] uppercase">
+                  <span className="absolute top-3 left-3 rounded-full bg-[#c8ff00] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#09090b] uppercase">
                     {project.category}
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col justify-between gap-2 p-4">
+                <div className="flex flex-1 flex-col justify-between gap-3 p-3.5 sm:p-4">
                   <div>
-                    <h3 className="text-base font-bold text-[#f4f4f0] group-hover:text-[#c8ff00]">
+                    <h3 className="text-sm font-bold text-[#f4f4f0] group-hover:text-[#c8ff00] sm:text-base">
                       {project.name}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#9a9aa3]">{project.title}</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-[#9a9aa3] sm:text-xs">
+                      {project.title}
+                    </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 pt-2 font-[var(--font-ibm-plex-mono)] text-[11px] text-[#c8ff00] uppercase">
-                    View Case
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
+
+                  <div className="space-y-2.5 pt-1">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded border border-white/10 bg-[#0d0d10] px-2 py-0.5 font-mono text-[9.5px] tracking-[0.06em] text-[#d4d4d8] uppercase"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#c8ff00] uppercase">
+                      Live App
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
                 </div>
               </a>
               </Reveal>
@@ -459,102 +297,234 @@ export function PortfolioShowcase() {
         </div>
       </section>
 
-      {/* About & Capabilities */}
-      <section id="about" className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="mb-2 font-[var(--font-ibm-plex-mono)] text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
-              Who I Am
-            </p>
-            <h2 className="font-[var(--font-inter)] text-3xl font-black tracking-tight uppercase sm:text-4xl">
-              Crafting Bold <span className="text-[#c8ff00]">Visual Stories</span>
-            </h2>
-            <p className="mt-5 text-sm leading-relaxed text-[#9a9aa3]">
-              I&apos;m a passionate graphic designer from Malang, East Java, with over 6 years of
-              experience helping brands build strong visual identities. I believe great design is
-              more than aesthetics — it&apos;s communication.
-              <br />
-              <br />
-              From logo creation to complete brand systems, I bring ideas to life with precision
-              and creativity, ensuring every pixel serves a purpose.
-            </p>
+      {/* About & Capabilities — Editorial Remake */}
+      <section id="about" className="scroll-mt-24 border-t border-white/10 bg-[#09090b]">
+        <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
+          {/* Editorial Manifesto Header */}
+          <div className="grid grid-cols-1 gap-6 border-b border-white/10 pb-10 sm:gap-8 sm:pb-14 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-6">
+              <p className="mb-2.5 font-mono text-xs tracking-[0.24em] text-[#c8ff00] uppercase sm:mb-3">
+                Who I Am
+              </p>
+              <h2 className="font-heading text-3xl leading-[0.95] font-black tracking-tight uppercase sm:text-5xl lg:text-6xl">
+                Crafting Bold
+                <br />
+                <span className="text-[#c8ff00]">Visual Stories</span>
+              </h2>
+            </div>
 
-            <div className="mt-8 space-y-4">
-              {SKILLS.map((skill) => (
-                <div key={skill.name}>
-                  <div className="mb-1.5 flex items-center justify-between text-xs font-medium uppercase tracking-[0.12em]">
-                    <span>{skill.name}</span>
-                    <span className="font-[var(--font-ibm-plex-mono)] text-[#c8ff00]">
-                      {skill.pct}%
-                    </span>
-                  </div>
-                  <SkillBar pct={skill.pct} />
-                </div>
-              ))}
+            <div className="space-y-4 text-sm leading-relaxed text-[#a1a1aa] sm:text-base lg:col-span-6 lg:pl-8">
+              <p>
+                I&apos;m Muhammad Rizal from Malang, East Java — focusing on Pamflet &amp; UI/UX
+                Design alongside full-stack mobile and web engineering with Flutter, PHP Laravel
+                Livewire, Next.js, and Firebase.
+              </p>
+              <p>
+                From high-impact visual pamphlets to production SaaS, ERP portals, and cross-platform
+                apps, I bridge sharp visual communication with reliable code.
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-            {SERVICES.map((service, index) => {
-              const Icon = service.icon;
-              return (
-                <Reveal key={service.title} delay={index * 80} className="h-full">
-                <div className="flex h-full flex-col justify-between rounded-xl border border-white/10 bg-[#141417] p-6 transition-colors hover:border-[#c8ff00]/50">
-                  <div className="grid h-10 w-10 place-items-center rounded-lg bg-[#c8ff00]/12 text-[#c8ff00]">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="mt-6">
-                    <h3 className="text-base font-semibold text-[#f4f4f0]">{service.title}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#9a9aa3]">{service.detail}</p>
-                  </div>
+          {/* Numbered Services Index + Discipline Breakdown */}
+          <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="mb-6 font-mono text-xs tracking-[0.22em] text-[#9a9aa3] uppercase">
+                What I Offer
+              </p>
+              <div className="divide-y divide-white/10 border-y border-white/10">
+                {SERVICES.map((service, index) => (
+                  <Reveal key={service.title} delay={index * 70}>
+                    <div className="group flex flex-col gap-3 py-6 transition-colors sm:flex-row sm:items-baseline sm:gap-8">
+                      <span className="font-mono text-xs tracking-[0.18em] text-[#c8ff00]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className="flex-1">
+                        <h3 className="font-heading text-lg font-black tracking-tight text-[#f4f4f0] uppercase transition-colors group-hover:text-[#c8ff00] sm:text-xl">
+                          {service.title}
+                        </h3>
+                        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#9a9aa3]">
+                          {service.detail}
+                        </p>
+                      </div>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 lg:pl-6">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#111115] p-7 sm:p-8">
+                <div>
+                  <p className="mb-2 font-mono text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
+                    Core Focus
+                  </p>
+                  <h3 className="font-heading text-2xl font-black tracking-tight text-[#f4f4f0] uppercase">
+                    Design &amp; Tech Stack
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#9a9aa3]">
+                    Specialized in Pamflet &amp; UI/UX Design, Flutter, PHP Laravel Livewire,
+                    Next.js, and Firebase.
+                  </p>
                 </div>
-                </Reveal>
-              );
-            })}
+
+                <div className="mt-8 space-y-5">
+                  {SKILLS.map((skill) => (
+                    <div key={skill.name}>
+                      <div className="mb-2 flex items-center justify-between text-xs font-semibold tracking-[0.14em] uppercase">
+                        <span className="text-[#f4f4f0]">{skill.name}</span>
+                        <span className="font-mono text-[#c8ff00]">{skill.pct}%</span>
+                      </div>
+                      <SkillBar pct={skill.pct} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Contact & Footer */}
-      <footer id="contact" className="border-t border-white/10 bg-[#0d0d10]">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-end lg:px-10">
-          <div>
-            <p className="mb-2 font-[var(--font-ibm-plex-mono)] text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
+      {/* Contact & Footer — Centered Stage with 4 Floating Golden 3D Assets */}
+      <footer id="contact" className="scroll-mt-24 border-t border-white/10 bg-[#09090b]">
+        <div className="relative flex min-h-[460px] w-full items-center justify-center overflow-hidden px-4 py-20 sm:min-h-[600px] sm:px-6 sm:py-24 lg:px-10">
+          {/* Subtle central ambient glow */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle 420px at 50% 50%, rgba(200, 255, 0, 0.06), transparent 72%)",
+            }}
+          />
+
+          {/* 4 Floating Golden 3D Objects */}
+          <img
+            src="/images/contact01.webp"
+            alt=""
+            aria-hidden
+            loading="lazy"
+            className="contact-float pointer-events-none absolute -top-4 -left-4 w-20 select-none opacity-65 drop-shadow-[0_24px_40px_rgba(0,0,0,0.65)] sm:top-4 sm:left-6 sm:w-44 sm:opacity-100 lg:left-12 lg:w-56"
+            style={
+              {
+                "--float-dur": "6.5s",
+                "--float-delay": "0s",
+                "--float-rot": "-8deg",
+              } as React.CSSProperties
+            }
+          />
+          <img
+            src="/images/contact02.webp"
+            alt=""
+            aria-hidden
+            loading="lazy"
+            className="contact-float pointer-events-none absolute -top-4 -right-4 w-20 select-none opacity-65 drop-shadow-[0_24px_40px_rgba(0,0,0,0.65)] sm:top-6 sm:right-8 sm:w-40 sm:opacity-100 lg:right-14 lg:w-52"
+            style={
+              {
+                "--float-dur": "7.2s",
+                "--float-delay": "-1.5s",
+                "--float-rot": "10deg",
+              } as React.CSSProperties
+            }
+          />
+          <img
+            src="/images/contact03.webp"
+            alt=""
+            aria-hidden
+            loading="lazy"
+            className="contact-float pointer-events-none absolute -bottom-5 -left-3 w-20 select-none opacity-55 blur-[1.5px] drop-shadow-[0_24px_40px_rgba(0,0,0,0.65)] sm:bottom-6 sm:left-12 sm:w-40 sm:opacity-90 lg:left-24 lg:w-48"
+            style={
+              {
+                "--float-dur": "8s",
+                "--float-delay": "-3s",
+                "--float-rot": "-6deg",
+              } as React.CSSProperties
+            }
+          />
+          <img
+            src="/images/contact04.webp"
+            alt=""
+            aria-hidden
+            loading="lazy"
+            className="contact-float pointer-events-none absolute -right-3 -bottom-4 w-20 select-none opacity-65 drop-shadow-[0_24px_40px_rgba(0,0,0,0.65)] sm:right-10 sm:bottom-6 sm:w-36 sm:opacity-100 lg:right-20 lg:w-44"
+            style={
+              {
+                "--float-dur": "6.8s",
+                "--float-delay": "-2.2s",
+                "--float-rot": "6deg",
+              } as React.CSSProperties
+            }
+          />
+
+          {/* Centered Contact Copy & Actions */}
+          <Reveal className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
+            <p className="mb-3 font-mono text-[11px] tracking-[0.24em] text-[#c8ff00]/80 uppercase sm:mb-4 sm:text-xs sm:tracking-[0.26em]">
               Get In Touch
             </p>
-            <h2 className="font-[var(--font-inter)] text-3xl font-black tracking-tight uppercase sm:text-5xl">
-              Let&apos;s Build Something <span className="text-[#c8ff00]">Great</span>
+            <h2 className="font-heading text-3xl leading-[0.95] font-black tracking-tight text-[#f4f4f0] uppercase sm:text-6xl lg:text-7xl">
+              Let&apos;s Build
+              <br />
+              Something <span className="text-[#c8ff00]">Great</span>
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#9a9aa3]">
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#a1a1aa] sm:mt-6 sm:max-w-md sm:text-base">
               Have a project in mind? I&apos;m open to freelance opportunities, collaborations,
               and full-time roles. Let&apos;s make something memorable together.
             </p>
-          </div>
 
-          <a
-            href="mailto:rizal@email.com"
-            className="inline-flex items-center gap-3 rounded-full bg-[#c8ff00] px-6 py-3 text-xs font-bold tracking-[0.14em] text-[#09090b] uppercase transition-transform hover:scale-[1.02]"
-          >
-            <Mail className="h-4 w-4" />
-            Email Me
-          </a>
-          <a
-            href="https://www.instagram.com/ryzallachmad/"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-3 rounded-full border border-white/20 px-6 py-3 text-xs font-bold tracking-[0.14em] text-[#f4f4f0] uppercase transition-colors hover:border-[#c8ff00] hover:text-[#c8ff00]"
-          >
-            Instagram
-          </a>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:mt-9 sm:gap-3">
+              <a
+                href="mailto:rizal@email.com"
+                className="inline-flex items-center gap-2 rounded-full bg-[#c8ff00] px-5 py-2.5 text-[11px] font-bold tracking-[0.12em] text-[#09090b] uppercase transition-transform hover:scale-[1.03] sm:gap-2.5 sm:px-6 sm:py-3 sm:text-xs"
+              >
+                <Mail className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                Email Me
+              </a>
+              <a
+                href="https://www.instagram.com/ryzallachmad/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141417]/80 px-4 py-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#f4f4f0] uppercase backdrop-blur-sm transition-colors hover:border-[#c8ff00] hover:text-[#c8ff00] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-xs"
+              >
+                <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                  <rect x="2" y="2" width="20" height="20" rx="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+                Instagram
+              </a>
+              <a
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141417]/80 px-4 py-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#f4f4f0] uppercase backdrop-blur-sm transition-colors hover:border-[#c8ff00] hover:text-[#c8ff00] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-xs"
+              >
+                <svg className="h-3.5 w-3.5 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                  <rect x="2" y="9" width="4" height="12" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+                LinkedIn
+              </a>
+              <a
+                href="https://ryz-dev.my.id/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141417]/80 px-4 py-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#f4f4f0] uppercase backdrop-blur-sm transition-colors hover:border-[#c8ff00] hover:text-[#c8ff00] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-xs"
+              >
+                <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                Behance
+              </a>
+            </div>
+          </Reveal>
         </div>
 
-        <div className="border-t border-white/10">
+        <div className="border-t border-white/10 bg-[#0d0d10]">
           <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-[#9a9aa3] sm:flex-row sm:px-6 lg:px-10">
-            <span className="font-[var(--font-inter)] text-base font-black tracking-tight text-[#c8ff00]">
+            <span className="font-heading text-base font-black tracking-tight text-[#c8ff00]">
               MR.
             </span>
             <span>© 2026 Muhammad Rizal — Graphic Designer</span>
-            <span className="font-[var(--font-ibm-plex-mono)] text-[#c8ff00]/75">
+            <span className="font-mono text-[#c8ff00]/75">
               Malang, East Java
             </span>
           </div>
@@ -576,7 +546,7 @@ export function PortfolioShowcase() {
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <div>
-                <p className="font-[var(--font-ibm-plex-mono)] text-[10px] tracking-[0.16em] text-[#c8ff00] uppercase">
+                <p className="font-mono text-[10px] tracking-[0.16em] text-[#c8ff00] uppercase">
                   {selectedWork.category}
                 </p>
                 <h3 className="text-sm font-semibold text-[#f4f4f0]">{selectedWork.title}</h3>
