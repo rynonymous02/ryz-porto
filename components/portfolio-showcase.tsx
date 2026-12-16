@@ -10,6 +10,14 @@ import {
   STATS,
   type DesignWork,
 } from "@/data/portfolio";
+import { ImageTrail } from "@/components/ui/image-trail";
+
+const toTrailThumb = (src: string) => src.replace("/images/", "/images/trail/");
+
+const TRAIL_IMAGES = [
+  ...DESIGN_WORKS.map((work) => toTrailThumb(work.image)),
+  ...CODE_PROJECTS.map((project) => toTrailThumb(project.image)),
+];
 
 
 /** Fade-up sekali saat elemen masuk viewport; hormati prefers-reduced-motion. */
@@ -124,6 +132,7 @@ function SkillBar({ pct }: { pct: number }) {
 
 export function PortfolioShowcase() {
   const [selectedWork, setSelectedWork] = useState<DesignWork | null>(null);
+  const contactStageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!selectedWork) return;
@@ -385,9 +394,13 @@ export function PortfolioShowcase() {
         </div>
       </section>
 
-      {/* Contact & Footer — Centered Stage with 4 Floating Golden 3D Assets */}
+      {/* Contact & Footer — Centered Stage with 4 Floating Golden 3D Assets + Image Trail */}
       <footer id="contact" className="scroll-mt-24 border-t border-white/10 bg-[#09090b]">
-        <div className="relative flex min-h-[460px] w-full items-center justify-center overflow-hidden px-4 py-20 sm:min-h-[600px] sm:px-6 sm:py-24 lg:px-10">
+        <div
+          ref={contactStageRef}
+          className="relative flex min-h-[560px] w-full items-center justify-center overflow-hidden px-4 py-28 sm:min-h-[76vh] sm:px-6 sm:py-36 lg:min-h-[85svh] lg:px-10"
+        >
+          <ImageTrail containerRef={contactStageRef} images={TRAIL_IMAGES} distance={115} />
           {/* Subtle central ambient glow */}
           <div
             aria-hidden
@@ -457,11 +470,11 @@ export function PortfolioShowcase() {
           />
 
           {/* Centered Contact Copy & Actions */}
-          <Reveal className="relative z-10 mx-auto flex max-w-2xl flex-col items-center text-center">
+          <Reveal className="relative z-10 mx-auto flex max-w-3xl flex-col items-center text-center">
             <p className="mb-3 font-mono text-[11px] tracking-[0.24em] text-[#c8ff00]/80 uppercase sm:mb-4 sm:text-xs sm:tracking-[0.26em]">
               Get In Touch
             </p>
-            <h2 className="font-heading text-3xl leading-[0.95] font-black tracking-tight text-[#f4f4f0] uppercase sm:text-6xl lg:text-7xl">
+            <h2 className="font-heading text-4xl leading-[0.94] font-black tracking-tight text-[#f4f4f0] uppercase sm:text-7xl lg:text-8xl">
               Let&apos;s Build
               <br />
               Something <span className="text-[#c8ff00]">Great</span>

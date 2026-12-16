@@ -391,11 +391,12 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  line-height: 0.8;
+  gap: 0.04em;
+  line-height: 0.86;
 }
 
 .ea-name-first,
-.ea-name-last { letter-spacing: 0.02em; }
+.ea-name-last { letter-spacing: 0.015em; }
 
 .ea-letter-mask {
   clip-path: inset(var(--ea-mask-top) -0.25em var(--ea-mask-bottom) -0.25em);
@@ -403,13 +404,13 @@
 
 .ea-name-first {
   font-size: 16cqw;
-  margin-left: -0.039em;
+  margin-left: -0.03em;
 }
 
 .ea-name-last {
   align-self: flex-end;
-  font-size: 24cqw;
-  margin-right: -0.04em;
+  font-size: 20cqw;
+  margin-right: -0.03em;
 }
 
 .ea-portrait {
@@ -734,8 +735,8 @@
     --ea-portrait-left: max(100cqw - 1070 * var(--ea-u), 221px);
     --ea-top: max(10 * var(--ea-u) + var(--ea-slack) * 0.15, 100cqh - var(--ea-portrait-max) - var(--ea-head));
     --ea-portrait-h: min(100cqh - var(--ea-top) - var(--ea-head), var(--ea-portrait-max));
-    --ea-last-top: calc(var(--ea-top) + 242 * var(--ea-u));
-    --ea-last-base: calc(var(--ea-top) + 406 * var(--ea-u));
+    --ea-last-top: calc(var(--ea-top) + 168 * var(--ea-u));
+    --ea-last-base: calc(var(--ea-top) + 332 * var(--ea-u));
     position: absolute;
     inset: 0;
     display: block;
@@ -790,25 +791,27 @@
 
   .ea-name-first {
     top: calc(var(--ea-top) - 0.136em);
-    left: -0.039em;
+    left: 0;
+    right: 0;
+    text-align: center;
     margin: 0;
-    font-size: calc(174 * var(--ea-u));
+    font-size: calc(198 * var(--ea-u));
   }
 
   .ea-name-last {
     top: calc(var(--ea-last-top) - 0.136em);
-    right: -0.05em;
+    right: -0.025em;
     margin: 0;
-    font-size: calc(225 * var(--ea-u));
+    font-size: calc(216 * var(--ea-u));
   }
 
   .ea-pad {
     position: absolute;
     z-index: 1;
-    top: calc(var(--ea-last-base) + 16 * var(--ea-u));
+    top: calc(var(--ea-last-base) + 26 * var(--ea-u));
     left: calc(620 * var(--ea-u));
     width: calc(100% - 620 * var(--ea-u));
-    height: calc(100% - var(--ea-last-base) - 16 * var(--ea-u));
+    height: calc(100% - var(--ea-last-base) - 26 * var(--ea-u));
   }
 
   .ea-pad-inner {
@@ -845,7 +848,7 @@
   .ea-intro {
     position: absolute;
     z-index: 3;
-    top: calc(var(--ea-last-top) + 44 * var(--ea-u));
+    top: calc(var(--ea-last-top) + 18 * var(--ea-u));
     left: 0;
     width: calc(250 * var(--ea-u));
   }
