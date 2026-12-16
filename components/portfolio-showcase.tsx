@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, Code2, Layers, Mail, Palette, PenTool, Printer, X } from "lucide-react";
 
 export interface DesignWork {
@@ -144,44 +144,164 @@ const STATS = [
   { value: "50+", label: "Project Design" },
   { value: "50+", label: "Personal Project" },
   { value: "100%", label: "Client Satisfaction" },
-  { value: "6+", label: "Years Experience" },
+  { value: "6+", label: "Years of Experience" },
 ];
 
 const SERVICES = [
   {
     icon: Layers,
     title: "Brand Identity & Logo",
-    detail: "Complete visual identity systems, typography, and brand guidelines.",
+    detail: "Complete visual identity systems — logo, color palette, typography, and brand guidelines that make you unforgettable.",
   },
   {
     icon: Palette,
     title: "Social Media Design",
-    detail: "Instagram, TikTok, and LinkedIn visual content kits.",
+    detail: "Instagram, TikTok, and LinkedIn content — posts, stories, reels thumbnails, and full content kits.",
   },
   {
     icon: Printer,
     title: "Print & Packaging",
-    detail: "Brochures, banners, flyers, and production-ready packaging.",
+    detail: "Brochures, banners, flyers, product packaging, and any print material ready for production.",
   },
   {
     icon: PenTool,
     title: "Digital Illustration",
-    detail: "Custom artwork, character illustration, and visual storytelling.",
+    detail: "Custom illustrations, character design, infographics, and visual storytelling for any platform.",
   },
 ];
 
 const SKILLS = [
   { name: "Brand Identity", pct: 95 },
-  { name: "Print Design", pct: 90 },
-  { name: "Illustration", pct: 85 },
   { name: "UI/UX Design", pct: 80 },
+  { name: "Illustration", pct: 85 },
+  { name: "Print Design", pct: 90 },
 ];
 
 const CATEGORIES = ["All", "Pamflet", "Social Media", "Banner", "Poster", "Digital Art"];
 
+
+/** Fade-up sekali saat elemen masuk viewport; hormati prefers-reduced-motion. */
+function Reveal({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={{
+        opacity: shown ? 1 : 0,
+        transform: shown ? "none" : "translateY(24px)",
+        transition: `opacity 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}ms, transform 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}ms`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Angka statistik menghitung naik saat terlihat. */
+function CountUp({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [display, setDisplay] = useState(value);
+  useEffect(() => {
+    const el = ref.current;
+    const target = parseInt(value, 10);
+    if (!el || Number.isNaN(target)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const suffix = value.replace(/^[0-9]+/, "");
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min((now - start) / 1200, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          setDisplay(`${Math.round(target * eased)}${suffix}`);
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [value]);
+  return <span ref={ref}>{display}</span>;
+}
+
+/** Bar skill mengisi saat masuk viewport. */
+function SkillBar({ pct }: { pct: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setWidth(pct);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setWidth(pct);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [pct]);
+  return (
+    <div ref={ref} className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+      <div
+        className="h-full rounded-full bg-[#c8ff00]"
+        style={{ width: `${width}%`, transition: "width 1.1s cubic-bezier(0.16,1,0.3,1)" }}
+      />
+    </div>
+  );
+}
+
 export function PortfolioShowcase() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedWork, setSelectedWork] = useState<DesignWork | null>(null);
+
+  useEffect(() => {
+    if (!selectedWork) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedWork(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedWork]);
 
   const visibleWorks =
     activeCategory === "All"
@@ -196,7 +316,7 @@ export function PortfolioShowcase() {
           {STATS.map((stat) => (
             <div key={stat.label} className="flex flex-col gap-1 border-l-2 border-[#c8ff00] pl-4">
               <span className="font-[var(--font-inter)] text-3xl font-black tracking-tight text-[#c8ff00] sm:text-4xl">
-                {stat.value}
+                <CountUp value={stat.value} />
               </span>
               <span className="text-xs font-medium tracking-[0.16em] text-[#9a9aa3] uppercase">
                 {stat.label}
@@ -214,7 +334,7 @@ export function PortfolioShowcase() {
               Selected Works
             </p>
             <h2 className="font-[var(--font-inter)] text-3xl font-black tracking-tight uppercase sm:text-5xl">
-              Design <span className="text-[#c8ff00]">Portfolio</span>
+              My Design <span className="text-[#c8ff00]">Portfolio</span>
             </h2>
           </div>
 
@@ -239,11 +359,12 @@ export function PortfolioShowcase() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {visibleWorks.map((work) => (
+        <div key={activeCategory} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {visibleWorks.map((work, index) => (
             <article
               key={work.id}
               className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#141417] transition-colors hover:border-[#c8ff00]/50"
+              style={{ animation: `ea-card-in 0.55s cubic-bezier(0.16,1,0.3,1) ${index * 60}ms both` }}
             >
               <button
                 type="button"
@@ -288,10 +409,10 @@ export function PortfolioShowcase() {
             <div>
               <p className="mb-2 inline-flex items-center gap-2 font-[var(--font-ibm-plex-mono)] text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
                 <Code2 className="h-3.5 w-3.5" />
-                Building Apps & Website
+                Building Apps
               </p>
               <h2 className="font-[var(--font-inter)] text-3xl font-black tracking-tight uppercase sm:text-5xl">
-                Code <span className="text-[#c8ff00]">Projects</span>
+                My Portfolio <span className="text-[#c8ff00]">Code</span>
               </h2>
             </div>
             <p className="max-w-sm text-sm text-[#9a9aa3]">
@@ -300,13 +421,13 @@ export function PortfolioShowcase() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-            {CODE_PROJECTS.map((project) => (
+            {CODE_PROJECTS.map((project, index) => (
+              <Reveal key={project.id} delay={index * 70} className="h-full">
               <a
-                key={project.id}
                 href={project.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#141417] transition-all hover:-translate-y-1 hover:border-[#c8ff00]/60"
+                className="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#141417] transition-all hover:-translate-y-1 hover:border-[#c8ff00]/60"
               >
                 <div className="relative aspect-square w-full overflow-hidden bg-[#09090b]">
                   <img
@@ -332,6 +453,7 @@ export function PortfolioShowcase() {
                   </span>
                 </div>
               </a>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -348,9 +470,13 @@ export function PortfolioShowcase() {
               Crafting Bold <span className="text-[#c8ff00]">Visual Stories</span>
             </h2>
             <p className="mt-5 text-sm leading-relaxed text-[#9a9aa3]">
-              Passionate graphic designer and front-end builder from Malang, East Java, with over 6
-              years of experience helping brands build strong visual identities and digital
-              products.
+              I&apos;m a passionate graphic designer from Malang, East Java, with over 6 years of
+              experience helping brands build strong visual identities. I believe great design is
+              more than aesthetics — it&apos;s communication.
+              <br />
+              <br />
+              From logo creation to complete brand systems, I bring ideas to life with precision
+              and creativity, ensuring every pixel serves a purpose.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -362,25 +488,18 @@ export function PortfolioShowcase() {
                       {skill.pct}%
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-[#c8ff00]"
-                      style={{ width: `${skill.pct}%` }}
-                    />
-                  </div>
+                  <SkillBar pct={skill.pct} />
                 </div>
               ))}
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-            {SERVICES.map((service) => {
+            {SERVICES.map((service, index) => {
               const Icon = service.icon;
               return (
-                <div
-                  key={service.title}
-                  className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#141417] p-6"
-                >
+                <Reveal key={service.title} delay={index * 80} className="h-full">
+                <div className="flex h-full flex-col justify-between rounded-xl border border-white/10 bg-[#141417] p-6 transition-colors hover:border-[#c8ff00]/50">
                   <div className="grid h-10 w-10 place-items-center rounded-lg bg-[#c8ff00]/12 text-[#c8ff00]">
                     <Icon className="h-5 w-5" />
                   </div>
@@ -389,6 +508,7 @@ export function PortfolioShowcase() {
                     <p className="mt-2 text-xs leading-relaxed text-[#9a9aa3]">{service.detail}</p>
                   </div>
                 </div>
+                </Reveal>
               );
             })}
           </div>
@@ -405,6 +525,10 @@ export function PortfolioShowcase() {
             <h2 className="font-[var(--font-inter)] text-3xl font-black tracking-tight uppercase sm:text-5xl">
               Let&apos;s Build Something <span className="text-[#c8ff00]">Great</span>
             </h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#9a9aa3]">
+              Have a project in mind? I&apos;m open to freelance opportunities, collaborations,
+              and full-time roles. Let&apos;s make something memorable together.
+            </p>
           </div>
 
           <a
@@ -414,6 +538,14 @@ export function PortfolioShowcase() {
             <Mail className="h-4 w-4" />
             Email Me
           </a>
+          <a
+            href="https://www.instagram.com/ryzallachmad/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-3 rounded-full border border-white/20 px-6 py-3 text-xs font-bold tracking-[0.14em] text-[#f4f4f0] uppercase transition-colors hover:border-[#c8ff00] hover:text-[#c8ff00]"
+          >
+            Instagram
+          </a>
         </div>
 
         <div className="border-t border-white/10">
@@ -421,7 +553,7 @@ export function PortfolioShowcase() {
             <span className="font-[var(--font-inter)] text-base font-black tracking-tight text-[#c8ff00]">
               MR.
             </span>
-            <span>Muhammad Rizal — Graphic Designer & Front-End Developer</span>
+            <span>© 2026 Muhammad Rizal — Graphic Designer</span>
             <span className="font-[var(--font-ibm-plex-mono)] text-[#c8ff00]/75">
               Malang, East Java
             </span>
@@ -435,11 +567,11 @@ export function PortfolioShowcase() {
           role="dialog"
           aria-modal="true"
           aria-label={selectedWork.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm [animation:ea-fade-in_0.25s_ease_both]"
           onClick={() => setSelectedWork(null)}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-xl border border-[#c8ff00]/30 bg-[#141417]"
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-xl border border-[#c8ff00]/30 bg-[#141417] [animation:ea-card-in_0.35s_cubic-bezier(0.16,1,0.3,1)_both]"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
