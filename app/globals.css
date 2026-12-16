@@ -140,3 +140,35 @@ main[data-slot="elias"] .ea-hero {
   --font-ea-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-ea-mono: var(--font-ibm-plex-mono), ui-monospace, "Courier New", monospace;
 }
+@keyframes ea-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ea-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
