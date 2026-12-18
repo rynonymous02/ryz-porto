@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import "../styles/hero.css";
 
 const inter = Inter({
   variable: "--font-inter",
