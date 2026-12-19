@@ -46,9 +46,9 @@ export const HERO_DATA: HeroProps = {
   name: { first: "Muhammad", last: "Rizal" },
   intro: {
     roles: ["Pamflet & UI/UX", "Flutter", "Laravel · Next.js"],
-    headline: ["Crafting bold", "pamflets, UI/UX", "& digital apps."],
+    headline: ["Crafting bold", "visual stories", "& digital apps."],
     description:
-      "Designing crisp pamflets & UI/UX and building production apps with Flutter, PHP Laravel Livewire, Next.js, and Firebase.",
+      "Hi, I'm from Indonesia — bridging sharp visual communication and reliable code across pamflet & UI/UX design, Flutter, PHP Laravel Livewire, Next.js, and Firebase.",
   },
   portrait: {
     src: "/images/profile.webp",

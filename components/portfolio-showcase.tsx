@@ -6,7 +6,6 @@ import {
   CODE_PROJECTS,
   DESIGN_WORKS,
   SERVICES,
-  SKILLS,
   STATS,
   type DesignWork,
 } from "@/data/portfolio";
@@ -20,7 +19,7 @@ const TRAIL_IMAGES = [
 ];
 
 
-/** Fade-up sekali saat elemen masuk viewport; hormati prefers-reduced-motion. */
+/** Fade-up + blur-to-sharp sekali saat elemen masuk viewport; hormati prefers-reduced-motion. */
 function Reveal({
   children,
   delay = 0,
@@ -57,8 +56,9 @@ function Reveal({
       className={className}
       style={{
         opacity: shown ? 1 : 0,
+        filter: shown ? "blur(0px)" : "blur(8px)",
         transform: shown ? "none" : "translateY(24px)",
-        transition: `opacity 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}ms, transform 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}ms`,
+        transition: `opacity 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}ms, filter 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}ms, transform 0.7s cubic-bezier(0.16,1,0.3,1) ${delay}ms`,
       }}
     >
       {children}
@@ -98,34 +98,121 @@ function CountUp({ value }: { value: string }) {
 }
 
 /** Bar skill mengisi saat masuk viewport. */
-function SkillBar({ pct }: { pct: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+function OfferTimeline() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [lineHeight, setLineHeight] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setWidth(pct);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setWidth(pct);
-          io.disconnect();
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const update = () => {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const viewportCenter = window.innerHeight * 0.5;
+      let closestIdx = 0;
+      let minDist = Infinity;
+
+      stepRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const elCenter = rect.top + rect.height / 2;
+        const dist = Math.abs(elCenter - viewportCenter);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
         }
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [pct]);
+      });
+
+      setActiveIndex(closestIdx);
+
+      const activeEl = stepRefs.current[closestIdx];
+      if (activeEl) {
+        const containerRect = container.getBoundingClientRect();
+        const activeRect = activeEl.getBoundingClientRect();
+        const dotOffset = activeRect.top - containerRect.top + activeRect.height * 0.28;
+        setLineHeight(Math.max(0, Math.min(containerRect.height, dotOffset)));
+      }
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
-    <div ref={ref} className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+    <div ref={containerRef} className="relative mx-auto mt-14 max-w-[760px] pl-8 sm:mt-20 sm:pl-14">
+      {/* Vertical track line */}
       <div
-        className="h-full rounded-full bg-[#c8ff00]"
-        style={{ width: `${width}%`, transition: "width 1.1s cubic-bezier(0.16,1,0.3,1)" }}
+        aria-hidden
+        className="pointer-events-none absolute top-0 bottom-0 left-2 w-px bg-white/10 sm:left-3"
       />
+      {/* Active lime progress line + dot */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-0 left-2 w-px bg-[#c8ff00] transition-[height] duration-300 ease-out sm:left-3"
+        style={{ height: `${lineHeight}px` }}
+      >
+        <span className="absolute -bottom-1 -left-[3.5px] h-2 w-2 rounded-full bg-[#c8ff00] shadow-[0_0_12px_#c8ff00]" />
+      </div>
+
+      <div className="space-y-16 sm:space-y-24">
+        {SERVICES.map((service, index) => {
+          const isActive = index === activeIndex || reducedMotion;
+          const stepNum = String(index + 1).padStart(2, "0");
+
+          return (
+            <div
+              key={service.title}
+              ref={(el) => {
+                stepRefs.current[index] = el;
+              }}
+              className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12 sm:gap-8"
+              style={{
+                opacity: isActive ? 1 : 0.3,
+                filter: isActive ? "blur(0px)" : "blur(4px)",
+                transition: "opacity 0.45s ease, filter 0.45s ease",
+              }}
+            >
+              <div className="sm:col-span-4">
+                <span className="font-heading text-6xl leading-none font-black tracking-tighter text-[#c8ff00] sm:text-7xl lg:text-8xl">
+                  {stepNum}
+                </span>
+              </div>
+
+              <div className="sm:col-span-8 sm:pt-1">
+                <h4 className="font-heading text-2xl leading-[1.08] font-black tracking-tight text-[#f4f4f0] uppercase sm:text-3xl">
+                  {service.title}
+                </h4>
+                <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#a1a1aa] sm:text-base">
+                  {service.detail}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -307,89 +394,48 @@ export function PortfolioShowcase() {
       </section>
 
       {/* About & Capabilities — Editorial Remake */}
-      <section id="about" className="scroll-mt-24 border-t border-white/10 bg-[#09090b]">
-        <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
-          {/* Editorial Manifesto Header */}
-          <div className="grid grid-cols-1 gap-6 border-b border-white/10 pb-10 sm:gap-8 sm:pb-14 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-6">
-              <p className="mb-2.5 font-mono text-xs tracking-[0.24em] text-[#c8ff00] uppercase sm:mb-3">
-                Who I Am
-              </p>
-              <h2 className="font-heading text-3xl leading-[0.95] font-black tracking-tight uppercase sm:text-5xl lg:text-6xl">
-                Crafting Bold
-                <br />
-                <span className="text-[#c8ff00]">Visual Stories</span>
-              </h2>
-            </div>
+      <section
+        id="about"
+        className="relative isolate scroll-mt-24 overflow-hidden border-t border-white/10 bg-[#09090b]"
+      >
+        {/* Full-bleed atmospheric backdrop (no outer card) */}
+        <div aria-hidden className="offer-process-bg pointer-events-none absolute inset-0 z-0" />
+        <div aria-hidden className="offer-process-grid pointer-events-none absolute inset-0 z-[1] opacity-70" />
+        <div aria-hidden className="offer-process-grain pointer-events-none absolute inset-0 z-[2] opacity-25" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-1/4 -left-32 z-[2] h-80 w-80 rounded-full bg-[#c8ff00]/10 blur-[110px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-2/3 -right-32 z-[2] h-96 w-96 rounded-full bg-[#c8ff00]/10 blur-[120px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[3]"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(9,9,11,0.9) 0%, transparent 10%, transparent 90%, rgba(9,9,11,0.9) 100%)",
+          }}
+        />
 
-            <div className="space-y-4 text-sm leading-relaxed text-[#a1a1aa] sm:text-base lg:col-span-6 lg:pl-8">
-              <p>
-                I&apos;m Muhammad Rizal from Malang, East Java — focusing on Pamflet &amp; UI/UX
-                Design alongside full-stack mobile and web engineering with Flutter, PHP Laravel
-                Livewire, Next.js, and Firebase.
-              </p>
-              <p>
-                From high-impact visual pamphlets to production SaaS, ERP portals, and cross-platform
-                apps, I bridge sharp visual communication with reliable code.
-              </p>
-            </div>
-          </div>
-
-          {/* Numbered Services Index + Discipline Breakdown */}
-          <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="mb-6 font-mono text-xs tracking-[0.22em] text-[#9a9aa3] uppercase">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
+          {/* WHAT I OFFER — Minimal Scroll-Focus Timeline */}
+          <div className="mx-auto max-w-[920px]">
+            <Reveal>
+              <p className="mb-3 font-mono text-xs tracking-[0.24em] text-[#c8ff00] uppercase">
                 What I Offer
               </p>
-              <div className="divide-y divide-white/10 border-y border-white/10">
-                {SERVICES.map((service, index) => (
-                  <Reveal key={service.title} delay={index * 70}>
-                    <div className="group flex flex-col gap-3 py-6 transition-colors sm:flex-row sm:items-baseline sm:gap-8">
-                      <span className="font-mono text-xs tracking-[0.18em] text-[#c8ff00]">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div className="flex-1">
-                        <h3 className="font-heading text-lg font-black tracking-tight text-[#f4f4f0] uppercase transition-colors group-hover:text-[#c8ff00] sm:text-xl">
-                          {service.title}
-                        </h3>
-                        <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#9a9aa3]">
-                          {service.detail}
-                        </p>
-                      </div>
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
+              <h2 className="font-heading text-3xl leading-[0.95] font-black tracking-tight uppercase sm:text-5xl">
+                <span className="text-[#f4f4f0]">Services &amp; </span>
+                <span className="text-[#c8ff00]">Capabilities</span>
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#a1a1aa] sm:text-base">
+                Visual communication and full-stack engineering — from campaign design to scalable web and mobile apps.
+              </p>
+            </Reveal>
 
-            <div className="lg:col-span-5 lg:pl-6">
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#111115] p-7 sm:p-8">
-                <div>
-                  <p className="mb-2 font-mono text-xs tracking-[0.22em] text-[#c8ff00] uppercase">
-                    Core Focus
-                  </p>
-                  <h3 className="font-heading text-2xl font-black tracking-tight text-[#f4f4f0] uppercase">
-                    Design &amp; Tech Stack
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#9a9aa3]">
-                    Specialized in Pamflet &amp; UI/UX Design, Flutter, PHP Laravel Livewire,
-                    Next.js, and Firebase.
-                  </p>
-                </div>
-
-                <div className="mt-8 space-y-5">
-                  {SKILLS.map((skill) => (
-                    <div key={skill.name}>
-                      <div className="mb-2 flex items-center justify-between text-xs font-semibold tracking-[0.14em] uppercase">
-                        <span className="text-[#f4f4f0]">{skill.name}</span>
-                        <span className="font-mono text-[#c8ff00]">{skill.pct}%</span>
-                      </div>
-                      <SkillBar pct={skill.pct} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <OfferTimeline />
           </div>
         </div>
       </section>
@@ -538,7 +584,7 @@ export function PortfolioShowcase() {
             </span>
             <span>© 2026 Muhammad Rizal — Graphic Designer</span>
             <span className="font-mono text-[#c8ff00]/75">
-              Malang, East Java
+              Indonesia
             </span>
           </div>
         </div>

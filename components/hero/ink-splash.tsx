@@ -5,7 +5,7 @@ import { animate, m, useMotionTemplate, useMotionValue, useTransform } from 'mot
 import { EASE, useHero } from './context';
 
 const SWEEP_EASE = [0.76, 0, 0.24, 1] as const;
-const FLOOD = { fromRadius: 70, toRadius: 760 };
+const FLOOD = { fromRadius: 70, toRadius: 840 };
 
 export function InkSplash({ onOpen }: { onOpen: () => void }) {
   const { intro, name, splash } = useHero();
@@ -59,7 +59,7 @@ export function InkSplash({ onOpen }: { onOpen: () => void }) {
 
   if (done) return null;
 
-  const firstSize = name.first.length > 6 ? 170 : 300;
+  const firstSize = name.first.length > 7 ? 140 : name.first.length > 6 ? 160 : 300;
 
   return (
     <m.div
@@ -84,15 +84,15 @@ export function InkSplash({ onOpen }: { onOpen: () => void }) {
         </m.p>
       </div>
 
-      <div className='pointer-events-none absolute inset-0 flex items-center justify-center'>
-        <svg viewBox='0 23 1000 414' className='ea-splash-name font-ea-display font-black'>
+      <div className='pointer-events-none absolute inset-0 flex items-center justify-center px-4'>
+        <svg viewBox='-60 15 1120 430' className='ea-splash-name font-ea-display font-black'>
           <defs>
             <clipPath id={wipeId}>
               <m.rect
-                x={0}
-                y={0}
-                width={1000}
-                height={440}
+                x={-120}
+                y={-20}
+                width={1240}
+                height={480}
                 style={{ originX: 0 }}
                 initial={{ scaleX: 0 }}
                 animate={tracing ? { scaleX: 1 } : undefined}

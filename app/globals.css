@@ -220,3 +220,30 @@ main[data-slot="elias"] .ea-hero {
     scroll-behavior: auto;
   }
 }
+
+/* Editorial Process / What I Offer Surface (Black & Lime) */
+.offer-process-bg {
+  background:
+    radial-gradient(circle at 8% 15%, rgba(200, 255, 0, 0.09) 0%, rgba(200, 255, 0, 0.04) 18%, transparent 48%),
+    radial-gradient(circle at 92% 48%, rgba(200, 255, 0, 0.06) 0%, rgba(200, 255, 0, 0.02) 22%, transparent 46%),
+    radial-gradient(circle at 15% 88%, rgba(200, 255, 0, 0.05) 0%, rgba(200, 255, 0, 0.015) 22%, transparent 45%),
+    linear-gradient(180deg, #09090b 0%, #0d0d11 48%, #09090b 100%);
+}
+
+.offer-process-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+.offer-process-grain {
+  background-image: radial-gradient(circle, rgba(200, 255, 0, 0.18) 0.5px, transparent 0.75px);
+  background-size: 7px 7px;
+}
+
+@media (max-width: 767px) {
+  .offer-process-grid {
+    background-size: 38px 38px;
+  }
+}
